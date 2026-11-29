@@ -2,8 +2,8 @@ class Rsshub < Formula
   desc "Extensible RSS feed generator"
   homepage "https://docs.rsshub.app"
   url "https://github.com/DIYgod/RSSHub.git",
-      tag:      "v2026.11.29-8787.gf0d3c80",
-      revision: "f0d3c80b850dfc4185028aa48359a406f4a19965"
+      tag:      "v2026.11.26-8765.g256d4ff",
+      revision: "256d4ff365ae2f2fae208d9fee0501e4d256777e"
   license "AGPL-3.0-only"
   head "https://github.com/DIYgod/RSSHub.git", branch: "master"
 
