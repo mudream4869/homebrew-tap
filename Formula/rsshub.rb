@@ -1,0 +1,61 @@
+class Rsshub < Formula
+  desc "Extensible RSS feed generator"
+  homepage "https://docs.rsshub.app"
+  url "https://github.com/DIYgod/RSSHub.git",
+      tag:      "v2026.11.29-8787.gf0d3c80",
+      revision: "f0d3c80b850dfc4185028aa48359a406f4a19965"
+  # tag 是每個 commit 自動產生的，要手動指定版本
+  version "2026.11.29-8787"
+  license "AGPL-3.0-only"
+  head "https://github.com/DIYgod/RSSHub.git", branch: "master"
+
+  depends_on "pnpm" => :build
+  depends_on "node"
+
+  def install
+    # 不下載 Chromium
+    ENV["PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD"] = "1"
+    system "pnpm", "install", "--frozen-lockfile"
+    system "pnpm", "run", "build"
+    system "pnpm", "prune", "--prod"
+    libexec.install "dist", "node_modules", "package.json"
+
+    (bin/"rsshub").write <<~SH
+      #!/bin/bash
+      export NODE_ENV=production
+      exec "#{formula_opt_bin("node")}/node" --max-http-header-size=32768 "#{libexec}/dist/index.mjs" "$@"
+    SH
+  end
+
+  def post_install
+    (var/"rsshub").mkpath
+  end
+
+  def caveats
+    <<~EOS
+      Listens on http://127.0.0.1:1200 (override with PORT).
+      The service reads config from #{var}/rsshub/.env
+      Puppeteer-based routes need CHROMIUM_EXECUTABLE_PATH set in .env.
+    EOS
+  end
+
+  service do
+    run opt_bin/"rsshub"
+    working_dir var/"rsshub"
+    keep_alive true
+    log_path var/"log/rsshub.log"
+    error_log_path var/"log/rsshub.log"
+  end
+
+  test do
+    port = free_port
+    pid = spawn({ "PORT" => port.to_s }, bin/"rsshub")
+    begin
+      output = shell_output("curl -s --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:#{port}/healthz")
+      assert_equal "ok", output
+    ensure
+      Process.kill("TERM", pid)
+      Process.wait(pid)
+    end
+  end
+end

@@ -36,6 +36,19 @@ yzma install --lib ~/yzma-lib
 export YZMA_LIB=~/yzma-lib
 ```
 
+### rsshub
+
+[RSSHub](https://github.com/DIYgod/RSSHub) RSS 產生器，從原始碼 build。
+
+```sh
+brew install mudream4869/tap/rsshub
+rsshub                      # 前景執行，http://127.0.0.1:1200
+brew services start rsshub  # 背景服務
+```
+
+service 的設定放在 `$(brew --prefix)/var/rsshub/.env`（前景執行則讀當前目錄的 `.env`）。
+沒有附 Chromium，需要 puppeteer 的 route 要在 `.env` 設 `CHROMIUM_EXECUTABLE_PATH`。
+
 ## Casks
 
 ### goink
