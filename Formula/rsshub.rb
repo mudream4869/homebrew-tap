@@ -16,6 +16,8 @@ class Rsshub < Formula
     system "pnpm", "install", "--frozen-lockfile"
     system "pnpm", "run", "build"
     system "pnpm", "prune", "--prod"
+    # header 太小，brew 改不了 dylib ID；刪掉後 oxc-parser 會退回 wasm binding
+    rm Dir["node_modules/.pnpm/@oxc-parser+binding-*/node_modules/@oxc-parser/*/*.node"]
     libexec.install "dist", "node_modules", "package.json"
 
     (bin/"rsshub").write <<~SH
