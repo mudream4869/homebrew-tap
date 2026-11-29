@@ -4,8 +4,6 @@ class Rsshub < Formula
   url "https://github.com/DIYgod/RSSHub.git",
       tag:      "v2026.11.29-8787.gf0d3c80",
       revision: "f0d3c80b850dfc4185028aa48359a406f4a19965"
-  # tag 是每個 commit 自動產生的，要手動指定版本
-  version "2026.11.29-8787"
   license "AGPL-3.0-only"
   head "https://github.com/DIYgod/RSSHub.git", branch: "master"
 
@@ -25,10 +23,6 @@ class Rsshub < Formula
       export NODE_ENV=production
       exec "#{formula_opt_bin("node")}/node" --max-http-header-size=32768 "#{libexec}/dist/index.mjs" "$@"
     SH
-  end
-
-  def post_install
-    (var/"rsshub").mkpath
   end
 
   def caveats
